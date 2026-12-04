@@ -48,3 +48,18 @@ grep -qx -- '--fail-under' "$MOCK_CI_ARGS"
 grep -qx -- '--max-risk' "$MOCK_CI_ARGS"
 
 echo 'Action scripts passed.'
+
+
+REVIEW_ENABLED=true NEW_GATE=true bash scripts/validate-options.sh
+if REVIEW_ENABLED=false NEW_GATE=true bash scripts/validate-options.sh; then
+  echo 'A new-warning gate without review unexpectedly passed' >&2
+  exit 1
+fi
+if REVIEW_ENABLED=false COVERAGE_REPORT=coverage.xml bash scripts/validate-options.sh; then
+  echo 'Coverage without review unexpectedly passed' >&2
+  exit 1
+fi
+if COMPARE_ENABLED=tru bash scripts/validate-options.sh; then
+  echo 'Invalid comparison option unexpectedly passed' >&2
+  exit 1
+fi

@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import types
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -95,6 +97,73 @@ class ComparisonTests(unittest.TestCase):
         ):
             compare.main()
         self.assertEqual(run.call_count, 1)
+
+    def test_review_gate_retains_reports_and_transports_options(self):
+        renderer = types.ModuleType("devscope.reports")
+        renderer.report_markdown = lambda data, url: "## Devscope review checklist\n"
+        renderer.report_html = lambda data, url: "<!doctype html><title>Review</title>"
+
+        def run(args, **kwargs):
+            if args[0] == "git":
+                return subprocess.CompletedProcess(args, 0, stdout="")
+            Path(args[args.index("--output") + 1]).write_text(
+                '{"new_warnings": 2}', encoding="utf-8"
+            )
+            return subprocess.CompletedProcess(args, 2, stdout="")
+
+        with (
+            patch.dict(
+                sys.modules,
+                {
+                    "devscope": types.ModuleType("devscope"),
+                    "devscope.reports": renderer,
+                },
+            ),
+            patch.dict(
+                os.environ,
+                {
+                    "DEVSCOPE_REVIEW": "true",
+                    "DEVSCOPE_FAIL_ON_NEW": "true",
+                    "DEVSCOPE_COVERAGE": "coverage.xml",
+                    "DEVSCOPE_COVERAGE_COMMIT": "b" * 40,
+                    "DEVSCOPE_PACKAGE": "packages/api",
+                },
+            ),
+            patch.object(compare.subprocess, "run", side_effect=run) as invoke,
+        ):
+            compare.main()
+        args = invoke.call_args_list[1].args[0]
+        self.assertIn("--fail-on-new", args)
+        self.assertEqual(args[args.index("--package") + 1], "packages/api")
+        self.assertIn("--coverage-commit", args)
+        outputs = dict(
+            line.split("=", 1)
+            for line in (self.root / "outputs").read_text(encoding="utf-8").splitlines()
+        )
+        self.assertEqual(outputs["gate-failed"], "true")
+        self.assertEqual(outputs["new-warnings"], "2")
+        self.assertTrue(Path(outputs["html-path"]).exists())
+        self.assertTrue(Path(outputs["json-path"]).exists())
+        self.assertIn(
+            "review checklist", (self.root / "summary").read_text(encoding="utf-8")
+        )
+
+    def test_large_summary_is_bounded_but_report_is_complete(self):
+        report = "é" * 500000
+        with patch.object(
+            compare.subprocess,
+            "run",
+            side_effect=[
+                subprocess.CompletedProcess([], 0, stdout=""),
+                subprocess.CompletedProcess([], 0, stdout=report),
+            ],
+        ):
+            compare.main()
+        self.assertLess((self.root / "summary").stat().st_size, 900000)
+        report_path = (
+            (self.root / "outputs").read_text(encoding="utf-8").strip().split("=", 1)[1]
+        )
+        self.assertEqual(Path(report_path).read_text(encoding="utf-8"), report)
 
     def test_invalid_event_refs_are_rejected(self):
         with (

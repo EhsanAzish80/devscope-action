@@ -98,6 +98,41 @@ jobs:
           COMPARISON_REPORT: ${{ steps.comparison.outputs.comparison-report }}
         run: python -c "import os, pathlib; report = pathlib.Path(os.environ['COMPARISON_REPORT']).read_text(encoding='utf-8'); assert 'Devscope PR comparison' in report and '| Metric | Base | Head | Delta |' in report"
 
+      - name: Test advanced review and HTML artifacts
+        if: github.event_name == 'pull_request'
+        uses: ./
+        id: review
+        with:
+          review: 'true'
+          fail-on-new: 'true'
+          devscope-ref: 68c1fa668de53f71920e263bbb1f2325cb5f44d0
+
+      - name: Verify advanced reports and real CLI regression gate
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          HTML_REPORT: ${{ steps.review.outputs.review-html }}
+          JSON_REPORT: ${{ steps.review.outputs.review-json }}
+          NEW_WARNINGS: ${{ steps.review.outputs.new-warnings }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          html = pathlib.Path(os.environ['HTML_REPORT']).read_text(encoding='utf-8')
+          data = json.loads(pathlib.Path(os.environ['JSON_REPORT']).read_text(encoding='utf-8'))
+          assert data['kind'] == 'review' and data['new_warnings'] == 0
+          assert os.environ['NEW_WARNINGS'] == '0'
+          assert 'Filter files and evidence' in html and 'History-aware hotspots' in html
+          fixture = pathlib.Path('test-repo').resolve()
+          base = subprocess.check_output(['git', '-C', str(fixture), 'rev-parse', 'HEAD'], text=True).strip()
+          (fixture / 'regression.py').write_text('pass\n' * 501, encoding='utf-8')
+          subprocess.run(['git', '-C', str(fixture), 'add', '.'], check=True)
+          subprocess.run(['git', '-C', str(fixture), '-c', 'commit.gpgsign=false', 'commit', '-m', 'Regression fixture'], check=True)
+          output = fixture / 'gate.json'
+          result = subprocess.run(['devscope', 'review', str(fixture), '--base', base, '--fail-on-new', '--format', 'json', '--output', str(output)])
+          assert result.returncode == 2
+          assert json.loads(output.read_text(encoding='utf-8'))['new_warnings'] == 1
+          PY
+
       - name: Report test results
         if: always()
         shell: bash
