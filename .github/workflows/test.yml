@@ -1,8 +1,7 @@
 name: Test Action
 
-# This workflow is workflow_dispatch-only to avoid running on every change in this repository.
-# Enable push/PR triggers in forks if you want continuous validation.
 on:
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -20,6 +19,10 @@ jobs:
     steps:
       - name: Checkout action code
         uses: actions/checkout@v4
+
+      - name: Check analysis and threshold scripts
+        shell: bash
+        run: bash tests/test-action.sh
       
       - name: Create test repository
         shell: bash
@@ -59,8 +62,8 @@ jobs:
           echo "Onboarding: ${{ steps.test-basic.outputs.onboarding }}"
           echo "Health: ${{ steps.test-basic.outputs.health }}"
           
-          if [ -z "${{ steps.test-basic.outputs.grade }}" ]; then
-            echo "::error::Grade output is empty"
+          if [[ ! "${{ steps.test-basic.outputs.grade }}" =~ ^[A-F]$ ]]; then
+            echo "::error::Grade output is invalid"
             exit 1
           fi
           
@@ -73,7 +76,6 @@ jobs:
           fail-under: F
           max-risk: High
           max-onboarding: Hard
-        continue-on-error: true
       
       - name: Report test results
         if: always()

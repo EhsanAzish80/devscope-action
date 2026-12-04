@@ -9,6 +9,8 @@ on:
     branches: [main]
     paths:
       - 'action.yml'
+      - 'scripts/**'
+      - 'tests/**'
       - '.github/workflows/e2e-test.yml'
 
 permissions:
@@ -49,8 +51,8 @@ jobs:
           echo ""
           
           # Validate outputs are not empty
-          if [ -z "${{ steps.test-basic.outputs.grade }}" ]; then
-            echo "::error::Grade output is empty"
+          if [[ ! "${{ steps.test-basic.outputs.grade }}" =~ ^[A-F]$ ]]; then
+            echo "::error::Grade output is invalid"
             exit 1
           fi
           
@@ -135,7 +137,7 @@ jobs:
           git add .
           git commit -m "Initial commit with poor code"
       
-      - name: Run with strict thresholds (should NOT fail - no push event)
+      - name: Run with strict thresholds (may fail)
         uses: ./
         id: test-strict
         with:
@@ -151,15 +153,16 @@ jobs:
           echo "Grade: ${{ steps.test-strict.outputs.grade }}"
           echo ""
           
-          # On pull_request, thresholds should NOT cause failure
-          # (thresholds only enforced on push events)
-          echo "✅ Threshold behavior validated (metrics reported, no CI failure)"
+          if [ "${{ steps.test-strict.outcome }}" != "failure" ]; then
+            echo "::error::Strict threshold unexpectedly passed"
+            exit 1
+          fi
           
           echo "### 🛡️ Threshold Test Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Grade:** ${{ steps.test-strict.outputs.grade }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "✅ Thresholds validated (show metrics without failing on non-push)" >> $GITHUB_STEP_SUMMARY
+          echo "Threshold outcome: ${{ steps.test-strict.outcome }}" >> $GITHUB_STEP_SUMMARY
 
   test-pr-comment:
     name: Test PR Comment Creation
