@@ -14,7 +14,7 @@ jobs:
       # Source pins until the advanced Action and CLI are released.
       - uses: EhsanAzish80/devscope-action@2c2f8f7d7e9d873057708bc6bb42e9c49c840dc9
         with:
-          devscope-ref: cb583730e551ab9ce2fa6886cb4fffa3707fc2e8
+          devscope-ref: 68c1fa668de53f71920e263bbb1f2325cb5f44d0
           review: 'true'
           fail-on-new: 'true'
           # After generating coverage in an earlier step, optionally add:

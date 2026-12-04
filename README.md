@@ -121,7 +121,7 @@ jobs:
       # Source pins until the advanced Action and CLI are released.
       - uses: EhsanAzish80/devscope-action@2c2f8f7d7e9d873057708bc6bb42e9c49c840dc9
         with:
-          devscope-ref: cb583730e551ab9ce2fa6886cb4fffa3707fc2e8
+          devscope-ref: 68c1fa668de53f71920e263bbb1f2325cb5f44d0
           review: 'true'
           fail-on-new: 'true'
           # After generating coverage in an earlier step, optionally add:
@@ -156,7 +156,7 @@ configurable large source files and zero-hit added executable lines in supplied
 coverage. Size, churn and co-change signals remain heuristics.
 
 Configuration, baseline identity, package scopes, coverage mapping and onboarding
-commands are explained in the [CLI feature guide](https://github.com/EhsanAzish80/Devscope/blob/cb583730e551ab9ce2fa6886cb4fffa3707fc2e8/README.md#review-guidance-030-development).
+commands are explained in the [CLI feature guide](https://github.com/EhsanAzish80/Devscope/blob/68c1fa668de53f71920e263bbb1f2325cb5f44d0/README.md#review-guidance-030-development).
 For repository exploration use `devscope onboard`; it displays declared commands
 without executing them. Reports contain paths and metadata, not source code.
 
