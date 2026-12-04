@@ -1,0 +1,20 @@
+name: Devscope PR comparison
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  devscope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      # Pinned integration commit; @v1 does not include comparison yet.
+      - uses: EhsanAzish80/devscope-action@b2058cd71ef51077b36cf1b9e84958f6d4b0a45a
+        id: devscope
+        with:
+          compare: 'true'
+          # Merged CLI commit containing compare; not an unreleased PyPI version.
+          devscope-ref: d9849fddd644f98a67985115af74c74ff0a5230e
