@@ -76,7 +76,6 @@ jobs:
           fail-under: F
           max-risk: High
           max-onboarding: Hard
-        continue-on-error: true
       
       - name: Report test results
         if: always()
