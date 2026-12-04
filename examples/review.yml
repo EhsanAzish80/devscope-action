@@ -1,0 +1,22 @@
+name: Devscope review guidance
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      # Source pins until the advanced Action and CLI are released.
+      - uses: EhsanAzish80/devscope-action@2c2f8f7d7e9d873057708bc6bb42e9c49c840dc9
+        with:
+          devscope-ref: cb583730e551ab9ce2fa6886cb4fffa3707fc2e8
+          review: 'true'
+          fail-on-new: 'true'
+          # After generating coverage in an earlier step, optionally add:
+          # coverage: coverage.info
+          # coverage-commit: ${{ github.event.pull_request.head.sha }}

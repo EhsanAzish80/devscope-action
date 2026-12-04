@@ -1,3 +1,18 @@
+# Development: advanced review
+
+- Opt-in review checklists, history evidence and package scopes.
+- New-warning gates that retain reports before failing.
+- Coverage input and exact-head provenance assertion.
+- HTML/JSON/Markdown artifacts and structured outputs.
+- Validated review options, bounded summaries and cross-platform integration tests.
+- Development default CLI version moves to published 0.2.0; advanced review uses a source pin until 0.3.0 is released.
+
+## 1.2.0 — 2026-12-04
+
+Published reliable PR/push gates, structured outputs, read-only comment behavior,
+Windows threshold rendering fixes and opt-in PR comparisons. The v1 tag points
+to this release; comparisons can use the published CLI 0.2.0.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
