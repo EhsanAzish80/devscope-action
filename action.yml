@@ -30,7 +30,7 @@ inputs:
   devscope-version:
     description: 'PyPI version of devscope to install'
     required: false
-    default: '0.1.1'
+    default: '0.2.0'
   devscope-ref:
     description: 'Optional full commit SHA from EhsanAzish80/Devscope; overrides devscope-version'
     required: false
@@ -39,8 +39,45 @@ inputs:
     description: 'Include an advisory PR comparison (requires a compare-capable CLI, full history and repository-root path)'
     required: false
     default: 'false'
+  review:
+    description: 'Enable history-aware review guidance and HTML/JSON artifacts on pull requests (requires CLI 0.3.0 or matching source ref)'
+    required: false
+    default: 'false'
+  fail-on-new:
+    description: 'Fail only for new configured warnings (requires review: true)'
+    required: false
+    default: 'false'
+  package:
+    description: 'Optional repository-relative package scope for review'
+    required: false
+    default: ''
+  coverage:
+    description: 'Optional path to an LCOV or Cobertura report generated before this step'
+    required: false
+    default: ''
+  coverage-commit:
+    description: 'Commit for which coverage was generated; must match the PR head'
+    required: false
+    default: ''
+  coverage-root:
+    description: 'Source-root prefix recorded in the coverage report'
+    required: false
+    default: ''
+  artifact-name:
+    description: 'Review artifact name prefix; change when using review more than once per job'
+    required: false
+    default: 'devscope-review'
 
 outputs:
+  review-html:
+    description: 'Path to the offline HTML review report'
+    value: ${{ steps.compare.outputs.html-path }}
+  review-json:
+    description: 'Path to structured review data'
+    value: ${{ steps.compare.outputs.json-path }}
+  new-warnings:
+    description: 'Number of new review warnings (empty outside review mode)'
+    value: ${{ steps.compare.outputs.new-warnings }}
   comparison-report:
     description: 'Path to the Markdown comparison report (empty when disabled or outside a PR)'
     value: ${{ steps.compare.outputs.report-path }}
@@ -60,6 +97,16 @@ outputs:
 runs:
   using: 'composite'
   steps:
+    - name: Validate review options
+      shell: bash
+      env:
+        REVIEW_ENABLED: ${{ inputs.review }}
+        COMPARE_ENABLED: ${{ inputs.compare }}
+        NEW_GATE: ${{ inputs.fail-on-new }}
+        PACKAGE_SCOPE: ${{ inputs.package }}
+        COVERAGE_REPORT: ${{ inputs.coverage }}
+      run: bash "${{ github.action_path }}/scripts/validate-options.sh"
+
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
@@ -90,13 +137,29 @@ runs:
 
     - name: Compare PR snapshots
       id: compare
-      if: github.event_name == 'pull_request' && inputs.compare == 'true'
+      if: github.event_name == 'pull_request' && (inputs.compare == 'true' || inputs.review == 'true')
       shell: bash
       env:
         DEVSCOPE_PATH: ${{ inputs.path }}
+        DEVSCOPE_REVIEW: ${{ inputs.review }}
+        DEVSCOPE_FAIL_ON_NEW: ${{ inputs.fail-on-new }}
+        DEVSCOPE_PACKAGE: ${{ inputs.package }}
+        DEVSCOPE_COVERAGE: ${{ inputs.coverage }}
+        DEVSCOPE_COVERAGE_COMMIT: ${{ inputs.coverage-commit }}
+        DEVSCOPE_COVERAGE_ROOT: ${{ inputs.coverage-root }}
+        DEVSCOPE_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         DEVSCOPE_BASE: ${{ github.event.pull_request.base.sha }}
         DEVSCOPE_HEAD: ${{ github.event.pull_request.head.sha }}
       run: python "${{ github.action_path }}/scripts/compare.py"
+
+    - name: Upload review reports
+      if: github.event_name == 'pull_request' && inputs.review == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}-${{ runner.os }}
+        path: ${{ steps.compare.outputs.artifacts-dir }}
+        if-no-files-found: error
+        retention-days: 7
 
     - name: Post PR comment
       if: github.event_name == 'pull_request'
@@ -124,3 +187,10 @@ runs:
         DEVSCOPE_MAX_RISK: ${{ inputs.max-risk }}
         DEVSCOPE_MAX_ONBOARDING: ${{ inputs.max-onboarding }}
       run: bash "${{ github.action_path }}/scripts/check-thresholds.sh"
+
+    - name: Enforce new-issue gate
+      if: steps.compare.outputs.gate-failed == 'true'
+      shell: bash
+      run: |
+        echo 'Devscope found new configured review warnings. See the PR report or downloaded artifact.' >&2
+        exit 2
