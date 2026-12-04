@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const postComment = require('../scripts/comment.cjs');
 let directory;
-const keys = ['DEVSCOPE_GRADE', 'DEVSCOPE_COMPACT', 'DEVSCOPE_COMPARISON_REPORT'];
+const keys = ['DEVSCOPE_GRADE', 'DEVSCOPE_COMPACT', 'DEVSCOPE_COMPARISON_REPORT', 'DEVSCOPE_SCAN_TIME'];
 let saved;
 beforeEach(() => {
   saved = Object.fromEntries(keys.map(key => [key, process.env[key]]));
@@ -78,4 +78,12 @@ test('large comparisons fit comment limits and point to the full summary', async
   await postComment(api);
   assert.ok(api.calls.created[0].body.length < 60000);
   assert.ok(api.calls.created[0].body.includes('full job summary'));
+});
+
+test('scan time is rounded for readable comments', async () => {
+  process.env.DEVSCOPE_SCAN_TIME = '0.01206064224243164';
+  const api = client();
+  await postComment(api);
+  assert.ok(api.calls.created[0].body.includes('**Scan time:** 0.01s'));
+  assert.ok(!api.calls.created[0].body.includes('0.01206064224243164'));
 });
