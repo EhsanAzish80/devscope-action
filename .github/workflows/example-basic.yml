@@ -23,7 +23,9 @@ jobs:
           fetch-depth: 0  # Full history for accurate git metrics
       
       - name: Run Devscope
-        uses: EhsanAzish80/devscope-action@v1
+        uses: EhsanAzish80/devscope-action@v1.3.0
         with:
+          devscope-version: '0.3.0'
+          # Optional absolute gate; start with advisory review before choosing policy.
           fail-under: B
           max-risk: Medium

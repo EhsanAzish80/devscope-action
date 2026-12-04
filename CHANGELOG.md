@@ -1,11 +1,13 @@
-# Development: advanced review
+# 1.3.0 — 2026-12-04
 
 - Opt-in review checklists, history evidence and package scopes.
 - New-warning gates that retain reports before failing.
 - Coverage input and exact-head provenance assertion.
 - HTML/JSON/Markdown artifacts and structured outputs.
 - Validated review options, bounded summaries and cross-platform integration tests.
-- Development default CLI version moves to published 0.2.0; advanced review uses a source pin until 0.3.0 is released.
+- CLI 0.3.0 is the default; examples use released packages and versioned Action tags.
+- Advisory-first visual onboarding, actual screenshots and readable scan-time formatting.
+- Published-package CI covers the guided demo, including ASCII-only consoles.
 
 ## 1.2.0 — 2026-12-04
 

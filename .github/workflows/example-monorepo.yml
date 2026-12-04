@@ -30,19 +30,23 @@ jobs:
           fetch-depth: 0
       
       - name: Analyze ${{ matrix.service }}
-        uses: EhsanAzish80/devscope-action@v1
+        uses: EhsanAzish80/devscope-action@v1.3.0
         id: devscope
         with:
           path: ./services/${{ matrix.service }}
+          devscope-version: '0.3.0'
+          # Optional absolute gate; start with advisory review before choosing policy.
           fail-under: C
           max-risk: High
       
       - name: Report ${{ matrix.service }} metrics
         run: |
-          echo "## ${{ matrix.service }}" >> $GITHUB_STEP_SUMMARY
-          echo "Grade: ${{ steps.devscope.outputs.grade }}" >> $GITHUB_STEP_SUMMARY
-          echo "Risk: ${{ steps.devscope.outputs.risk }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## ${{ matrix.service }}"
+            echo "Grade: ${{ steps.devscope.outputs.grade }}"
+            echo "Risk: ${{ steps.devscope.outputs.risk }}"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
 
   aggregate:
     name: Aggregate Results

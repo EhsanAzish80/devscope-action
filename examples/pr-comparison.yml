@@ -4,15 +4,14 @@ permissions:
   contents: read
   pull-requests: write
 jobs:
-  devscope:
+  compare:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: EhsanAzish80/devscope-action@v1.2.0
-        id: devscope
+      - uses: EhsanAzish80/devscope-action@v1.3.0
         with:
           compare: 'true'
-          devscope-version: '0.2.0'
+          devscope-version: '0.3.0'

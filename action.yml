@@ -30,7 +30,7 @@ inputs:
   devscope-version:
     description: 'PyPI version of devscope to install'
     required: false
-    default: '0.2.0'
+    default: '0.3.0'
   devscope-ref:
     description: 'Optional full commit SHA from EhsanAzish80/Devscope; overrides devscope-version'
     required: false
@@ -40,7 +40,7 @@ inputs:
     required: false
     default: 'false'
   review:
-    description: 'Enable history-aware review guidance and HTML/JSON artifacts on pull requests (requires CLI 0.3.0 or matching source ref)'
+    description: 'Enable history-aware review guidance and HTML/JSON artifacts on pull requests (CLI 0.3.0+)'
     required: false
     default: 'false'
   fail-on-new:

@@ -1,111 +1,25 @@
 # Devscope Action
 
-Run [Devscope](https://github.com/EhsanAzish80/Devscope) in GitHub Actions. It reports a heuristic repository grade, risk and onboarding labels, and can fail a job when a configured threshold is missed.
+**Give reviewers a useful place to start.**
 
-## Quick start
+Add an evidence-led checklist to each PR: changed files, history, co-change
+signals and optional patch coverage. Share an updated comment plus offline
+HTML, JSON and Markdown reports. Start advisory; choose blocking gates later.
 
-```yaml
-name: Codebase review
-on: [pull_request, push]
-permissions:
-  contents: read
-  pull-requests: write
-jobs:
-  devscope:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: EhsanAzish80/devscope-action@v1.2.0
-        id: devscope
-        with:
-          fail-under: B
-          devscope-version: '0.2.0'
-```
+[![Tests](https://github.com/EhsanAzish80/devscope-action/actions/workflows/test.yml/badge.svg)](https://github.com/EhsanAzish80/devscope-action/actions/workflows/test.yml)
 
-Action 1.2.0 is released and is also available through `@v1`. By default, the Action installs the published PyPI package. Results are available as `health`, `risk`, `onboarding`, and `grade` outputs. It posts one updated PR comment when the workflow token has write permission. PRs from forks often receive a read-only token; in that case the comment is skipped and the analysis and threshold check still run.
+![Actual Devscope report on the integration PR](https://raw.githubusercontent.com/EhsanAzish80/Devscope/main/docs/assets/pr-comment.jpg)
 
-## Inputs
+[See the actual comment](https://github.com/EhsanAzish80/devscope-action/pull/3#issuecomment-7410424486)
+· [Try the CLI demo](https://github.com/EhsanAzish80/Devscope#devscope)
 
-| Input | Default | Meaning |
-| --- | --- | --- |
-| `path` | `.` | Directory to analyze |
-| `fail-under` | unset | Lowest accepted grade, A through F |
-| `max-risk` | unset | Highest accepted risk label: Low, Medium, High |
-| `max-onboarding` | unset | Highest accepted onboarding label: Easy, Moderate, Hard |
-| `github-token` | `github.token` | Token for PR comments |
-| `devscope-version` | `0.2.0` | Published PyPI version to install |
-| `devscope-ref` | unset | Full upstream CLI commit SHA to install instead of the PyPI version |
-| `compare` | `false` | Add an advisory comparison on `pull_request` events |
-| `review` | `false` | Advanced checklist, history, new-warning gate and report artifacts |
-| `fail-on-new` | `false` | Fail for new review warnings; requires `review: true` |
-| `package` | unset | One repository-relative package scope for review |
-| `coverage` | unset | LCOV or Cobertura report path, generated before this step |
-| `coverage-commit` | unset | Coverage producer's commit; must match the PR head |
-| `coverage-root` | unset | Original repository-root prefix in coverage paths |
-| `artifact-name` | `devscope-review` | Review artifact name prefix (OS is appended) |
+## Add it to a repository
 
-When a threshold is set, it applies to **both pull requests and pushes**. Analysis errors fail the job instead of producing a default grade. The grade is based on file layout, test-file ratio, Git activity, and hotspots. The test-file ratio is not code coverage. Read [the CLI guide](https://github.com/EhsanAzish80/Devscope#what-the-report-tells-you) before using a grade as a gate.
-
-For a fork PR, do not switch to `pull_request_target` and execute untrusted code with a write token. If comments are essential, use a separate privileged workflow that reads an artifact from the unprivileged analysis job.
-
-## PR comparison
-
-Save this as `.github/workflows/devscope.yml`, or copy the complete
-[example workflow](examples/pr-comparison.yml). It uses the released comparison engine.
+Save as `.github/workflows/devscope.yml`. This example reports findings without
+blocking a merge based on new warnings.
 
 ```yaml
-name: Devscope PR comparison
-on: pull_request
-permissions:
-  contents: read
-  pull-requests: write
-jobs:
-  devscope:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
-      - uses: EhsanAzish80/devscope-action@v1.2.0
-        id: devscope
-        with:
-          compare: 'true'
-          devscope-version: '0.2.0'
-```
-
-The report includes count deltas and added, removed or changed review areas from
-`merge-base(base.sha, head.sha)` to the PR head. It appears in both the job summary
-and the existing bot comment. Positive deltas mean larger counts, not improvements;
-removed review areas do not prove that a defect was fixed. The comparison is
-advisory; the existing grade/risk/onboarding thresholds remain absolute gates.
-
-`compare` defaults to `false` and is skipped outside pull requests. When enabled:
-
-- Use CLI 0.2.0 or newer for comparison. The released Action 1.2.0 retains its
-  older 0.1.1 default; set `devscope-version` as shown. The development Action
-  defaults to 0.2.0.
-- Check out the exact PR head with full history. Both event SHAs must be available.
-  Shallow or missing history fails the comparison with a setup message.
-- Set `path` to the Git repository root. Subdirectory comparisons are not supported.
-- Read-only fork tokens skip the comment but retain the job summary. For summary
-  only on all PRs, use the [CLI-only workflow](https://github.com/EhsanAzish80/Devscope/blob/main/examples/pr-comparison.yml).
-
-The `comparison-report` output is the local Markdown report path, available to
-later steps in the same job. It is empty when comparison is disabled or skipped.
-Long comments are truncated with a pointer to the full job summary. Git activity,
-symlinks, submodules and Git archive export-ignored files are excluded.
-
-## Advanced review (development)
-
-Advanced review requires the 0.3.0 CLI source and this development Action; it is
-not included in the released Action 1.2.0 or CLI 0.2.0. The complete
-[review workflow](examples/review.yml) uses exact source pins:
-
-```yaml
-name: Devscope review guidance
+name: Devscope review
 on: pull_request
 permissions:
   contents: read
@@ -118,51 +32,104 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      # Source pins until the advanced Action and CLI are released.
-      - uses: EhsanAzish80/devscope-action@2c2f8f7d7e9d873057708bc6bb42e9c49c840dc9
+      - uses: EhsanAzish80/devscope-action@v1.3.0
         with:
-          devscope-ref: 68c1fa668de53f71920e263bbb1f2325cb5f44d0
           review: 'true'
-          fail-on-new: 'true'
-          # After generating coverage in an earlier step, optionally add:
-          # coverage: coverage.info
-          # coverage-commit: ${{ github.event.pull_request.head.sha }}
+          devscope-version: '0.3.0'
 ```
 
-Review mode supersedes the basic comparison when both flags are enabled. It adds:
+Action 1.3.0 uses CLI 0.3.0 by default; the explicit version keeps your workflow
+reproducible. `@v1` follows the latest compatible Action release. Prefer the
+versioned tag when you want deliberate upgrades.
 
-- A changed-file checklist with exact-commit source links, target-history counts,
-  co-change suggestions and evidence for each warning.
-- Repo-wide history hotspots, package summaries, and optional measured patch coverage.
-- HTML, JSON and Markdown artifacts retained for 7 days. Download `review.html`
-  for the self-contained, filterable offline report. The OS is appended to the
-  artifact name; set a different `artifact-name` for repeated uses in one job.
-- `review-html`, `review-json` and `new-warnings` outputs, alongside the existing
-  `comparison-report` Markdown path.
+[Copy the complete review workflow](examples/review.yml).
+Only need compact count deltas? Use the [comparison workflow](examples/pr-comparison.yml).
+For a job summary with no comment permission, use the [CLI-only workflow](https://github.com/EhsanAzish80/Devscope/blob/main/examples/pr-comparison.yml).
 
-Commit `.devscope.json` and an optional `.devscope-baseline.json` on the target
-branch. Both snapshots use target policy, so a PR cannot disable its own gate.
-`fail-on-new` is opt-in and only blocks new configured warnings; it does not
-block existing or accepted warnings. Invalid Boolean values and review-only
-options without `review: true` fail setup. The report and artifacts are produced
-before a new-warning gate failure, allowing reviewers to inspect the evidence.
-Absolute grade/risk/onboarding gates remain separate.
+## Read the result
 
-Generate coverage for the exact PR head before invoking the Action. When setting
-`coverage`, also set `coverage-commit` to that SHA. This is a caller assertion,
-not independent verification of freshness. Lines absent from the report remain
-unmapped/unknown, not automatically uncovered. The initial warning rules are
-configurable large source files and zero-hit added executable lines in supplied
-coverage. Size, churn and co-change signals remain heuristics.
+- **PR comment:** one bot report is updated on each run. Read-only tokens skip
+  the comment while retaining the job summary and report artifacts.
+- **Offline report:** download the `devscope-review-<OS>` artifact from the job,
+  then open `review.html`. It includes filtering and complete structured data.
+- **Evidence:** size/churn are review heuristics. Coverage is imported from a
+  supplied report; test-file counts do not establish coverage or passing tests.
 
-Configuration, baseline identity, package scopes, coverage mapping and onboarding
-commands are explained in the [CLI feature guide](https://github.com/EhsanAzish80/Devscope/blob/68c1fa668de53f71920e263bbb1f2325cb5f44d0/README.md#review-guidance-030-development).
-For repository exploration use `devscope onboard`; it displays declared commands
-without executing them. Reports contain paths and metadata, not source code.
+![Offline demo report; all sample data is synthetic](https://raw.githubusercontent.com/EhsanAzish80/Devscope/main/docs/assets/html-report.jpg)
+
+[Download the labelled sample HTML](https://github.com/EhsanAzish80/Devscope/releases/download/v0.3.0/devscope-demo.html)
+
+## Enable a new-warning gate when ready
+
+Commit `.devscope.json` and, optionally, `.devscope-baseline.json` on the target
+branch. Add `fail-on-new: 'true'` alongside `review: 'true'`. Existing and accepted
+findings do not fail this gate. Reports and artifacts are produced before it
+returns a failure, so reviewers can inspect the evidence.
+
+Both snapshots use the target commit's policy and baseline; a PR cannot weaken
+its own gate by editing them, `.gitignore` or archive attributes. Initial warning
+rules are large non-test source files and zero-hit added executable lines in
+supplied coverage. Absolute grade/risk/onboarding gates are separate and opt-in.
+
+[Configuration, baselines and monorepos](https://github.com/EhsanAzish80/Devscope/blob/main/docs/guide.md)
+
+## Add measured coverage
+
+Generate LCOV or Cobertura coverage for the exact checked-out PR head in an
+earlier step. Then add these inputs:
+
+```yaml
+coverage: coverage.info
+coverage-commit: ${{ github.event.pull_request.head.sha }}
+```
+
+The commit is a caller-supplied provenance assertion, not independent proof of
+freshness. Lines absent from the report remain unmapped/unknown. Use `coverage-root`
+when the report records absolute paths from another machine.
+
+## Inputs
+
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `path` | `.` | Directory to scan; review/compare require the repository root |
+| `review` | `false` | PR checklist, history evidence and report artifacts |
+| `compare` | `false` | Compact PR count comparison; review supersedes it when both are enabled |
+| `devscope-version` | `0.3.0` | Published CLI package version |
+| `devscope-ref` | unset | Advanced override: full upstream CLI commit SHA |
+| `fail-on-new` | `false` | Block new configured review warnings; requires review mode |
+| `package` | unset | Repository-relative package scope; requires review mode |
+| `coverage` | unset | LCOV/Cobertura report path; requires review mode |
+| `coverage-commit` | unset | Report producer's commit; must match reviewed head |
+| `coverage-root` | unset | Original repository-root prefix in coverage paths |
+| `artifact-name` | `devscope-review` | Artifact prefix; OS is appended; change for repeated uses in one job |
+| `fail-under` | unset | Absolute minimum heuristic grade, A–F |
+| `max-risk` | unset | Absolute maximum label: Low, Medium, High |
+| `max-onboarding` | unset | Absolute maximum label: Easy, Moderate, Hard |
+| `github-token` | `github.token` | Token for the optional PR comment |
+
+Review/comparison run on `pull_request` events; absolute thresholds apply on both
+PRs and pushes. Boolean inputs accept `true` or `false`. Coverage/package inputs
+and `fail-on-new` require review mode. Missing history or analysis errors fail
+setup instead of producing a default grade.
+
+## Outputs
+
+| Output | Value |
+| --- | --- |
+| `comparison-report` | Local Markdown report path, empty when reporting is skipped |
+| `review-html`, `review-json` | Local advanced report paths |
+| `new-warnings` | New warning count, empty outside review mode |
+| `health`, `grade`, `risk`, `onboarding` | Working-tree heuristic summary fields |
+
+Reports are available to later steps in the same job; advanced artifacts are
+retained for 7 days. Long comments/summaries point to complete report files.
+Reviews use committed snapshots; working-tree health metrics can also include
+files generated by earlier steps. No repository commands are executed by review.
+
+For fork PR comments, retain the normal unprivileged PR workflow. Do not switch
+to `pull_request_target` to execute an untrusted checkout with a write token.
 
 ## Development
-
-Run the shell integration checks locally:
 
 ```bash
 bash tests/test-action.sh
@@ -170,6 +137,8 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 node --test tests/comment.test.cjs
 ```
 
-Released Action 1.2.0 is available via `@v1`; CLI 0.2.0 is on PyPI. Advanced review remains source-only pending review and release. CI tests comparison, advanced report artifacts, permissive gates and a real new-warning regression gate on Ubuntu, macOS and Windows.
+CI tests the published CLI on Ubuntu, macOS and Windows, including artifacts,
+permissive gates, a real regression gate and the first-run demo. CLI 0.3.0 and
+Action 1.3.0 replace the source pins needed during development.
 
 MIT licensed. See [LICENSE](LICENSE).
