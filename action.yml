@@ -123,9 +123,9 @@ runs:
             echo 'devscope-ref must be a full 40-character commit SHA' >&2
             exit 1
           fi
-          python -m pip install --disable-pip-version-check "devscope @ git+https://github.com/EhsanAzish80/Devscope.git@$DEVSCOPE_REF"
+          python -m pip install --no-cache-dir --disable-pip-version-check "devscope @ git+https://github.com/EhsanAzish80/Devscope.git@$DEVSCOPE_REF"
         else
-          python -m pip install --disable-pip-version-check "devscope==$DEVSCOPE_VERSION"
+          python -m pip install --no-cache-dir --disable-pip-version-check "devscope==$DEVSCOPE_VERSION"
         fi
 
     - name: Run analysis
