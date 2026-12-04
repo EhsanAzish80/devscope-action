@@ -43,6 +43,7 @@ if bash scripts/check-thresholds.sh; then
   echo 'A failed threshold unexpectedly passed' >&2
   exit 1
 fi
+grep -qx -- '--json' "$MOCK_CI_ARGS"
 grep -qx -- '--fail-under' "$MOCK_CI_ARGS"
 grep -qx -- '--max-risk' "$MOCK_CI_ARGS"
 

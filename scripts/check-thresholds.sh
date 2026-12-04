@@ -6,4 +6,4 @@ args=()
 [[ -z "${DEVSCOPE_MAX_RISK:-}" ]] || args+=(--max-risk "$DEVSCOPE_MAX_RISK")
 [[ -z "${DEVSCOPE_MAX_ONBOARDING:-}" ]] || args+=(--max-onboarding "$DEVSCOPE_MAX_ONBOARDING")
 
-devscope ci "${DEVSCOPE_PATH:-.}" "${args[@]}"
+devscope ci "${DEVSCOPE_PATH:-.}" --json "${args[@]}"
