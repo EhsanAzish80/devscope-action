@@ -120,7 +120,7 @@ jobs:
           data = json.loads(pathlib.Path(os.environ['JSON_REPORT']).read_text(encoding='utf-8'))
           assert data['kind'] == 'review' and data['new_warnings'] == 0
           assert os.environ['NEW_WARNINGS'] == '0'
-          assert 'Filter files and evidence' in html and 'History-aware hotspots' in html
+          assert 'Filter files and evidence' in html and 'All configured findings' in html
           fixture = pathlib.Path('test-repo').resolve()
           base = subprocess.check_output(['git', '-C', str(fixture), 'rev-parse', 'HEAD'], text=True).strip()
           (fixture / 'regression.py').write_text('pass\n' * 501, encoding='utf-8')
