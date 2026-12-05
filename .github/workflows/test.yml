@@ -60,7 +60,6 @@ jobs:
         id: test-basic
         with:
           path: test-repo
-          devscope-ref: 69366ae91796dc341c8f40499fa785dcc5bb0ea9
       
       - name: Verify outputs
         shell: bash
@@ -81,7 +80,6 @@ jobs:
         uses: ./
         with:
           path: test-repo
-          devscope-ref: 69366ae91796dc341c8f40499fa785dcc5bb0ea9
           fail-under: F
           max-risk: High
           max-onboarding: Hard
@@ -92,7 +90,6 @@ jobs:
         id: comparison
         with:
           compare: 'true'
-          devscope-ref: 69366ae91796dc341c8f40499fa785dcc5bb0ea9
 
       - name: Verify comparison report
         if: github.event_name == 'pull_request'
@@ -108,7 +105,6 @@ jobs:
         with:
           review: 'true'
           fail-on-new: 'true'
-          devscope-ref: 69366ae91796dc341c8f40499fa785dcc5bb0ea9
 
       - name: Verify advanced reports and real CLI regression gate
         if: github.event_name == 'pull_request'
