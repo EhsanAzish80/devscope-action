@@ -11,7 +11,7 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: EhsanAzish80/devscope-action@v1.3.0
+      - uses: EhsanAzish80/devscope-action@v1.4.0
         with:
           compare: 'true'
-          devscope-version: '0.3.0'
+          devscope-version: '0.4.0'

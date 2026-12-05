@@ -1,3 +1,10 @@
+# 1.4.0 — 2026-12-05
+
+- Uses Devscope CLI 0.4.0 by default.
+- Removes predictive language from review guidance; Git history is presented as
+  factual context after the preregistered model and co-change claims failed.
+- Keeps configured-warning and coverage gates separate, explicit and opt-in.
+
 # 1.3.0 — 2026-12-04
 
 - Opt-in review checklists, history evidence and package scopes.
