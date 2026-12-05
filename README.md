@@ -39,10 +39,10 @@ jobs:
       - uses: EhsanAzish80/devscope-action@v1.4.0
         with:
           review: 'true'
-          devscope-version: '0.4.0'
+          devscope-version: '0.4.1'
 ```
 
-Action 1.4.0 uses CLI 0.4.0 by default; the explicit version keeps your workflow
+Action 1.4.0 uses CLI 0.4.1 by default; the explicit version keeps your workflow
 reproducible. `@v1` follows the latest compatible Action release. Prefer the
 versioned tag when you want deliberate upgrades.
 
@@ -98,7 +98,7 @@ when the report records absolute paths from another machine.
 | `path` | `.` | Directory to scan; review/compare require the repository root |
 | `review` | `false` | PR checklist, history evidence and report artifacts |
 | `compare` | `false` | Compact PR count comparison; review supersedes it when both are enabled |
-| `devscope-version` | `0.4.0` | Published CLI package version |
+| `devscope-version` | `0.4.1` | Published CLI package version |
 | `devscope-ref` | unset | Advanced override: full upstream CLI commit SHA |
 | `fail-on-new` | `false` | Block new configured review warnings; requires review mode |
 | `package` | unset | Repository-relative package scope; requires review mode |
@@ -145,7 +145,7 @@ node --test tests/comment.test.cjs
 ```
 
 CI tests the published CLI on Ubuntu, macOS and Windows, including artifacts,
-permissive gates, a real regression gate and the first-run demo. CLI 0.4.0 and
+permissive gates, a real regression gate and the first-run demo. CLI 0.4.1 and
 Action 1.4.0 replace the source pins needed during development.
 
 MIT licensed. See [LICENSE](LICENSE).

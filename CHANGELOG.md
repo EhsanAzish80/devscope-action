@@ -1,6 +1,6 @@
 # 1.4.0 — 2026-12-05
 
-- Uses Devscope CLI 0.4.0 by default.
+- Uses Devscope CLI 0.4.1 by default, including the corrected `--fail-on-new` process exit code.
 - Removes predictive language from review guidance; Git history is presented as
   factual context after the preregistered model and co-change claims failed.
 - Keeps configured-warning and coverage gates separate, explicit and opt-in.
